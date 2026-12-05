@@ -1,4 +1,4 @@
-/* Danh sách sản phẩm & Trang bán hàng theo thương hiệu (v5)
+/* Danh sách sản phẩm & Gian hàng theo thương hiệu - Tối giản, Nhẹ & Tốc độ cao
    Đổi màu chủ đạo ở khối :root bên dưới.
    Điểm ngắt: >900px máy tính | 769-900px máy tính bảng | <=768px điện thoại */
 :root {
@@ -220,7 +220,7 @@ a.shop-name:hover { color: var(--acc); text-decoration: underline; }
 .brand-sec {
   margin-top: 44px;
   padding-top: 32px;
-  border-top: 2px solid var(--bd);
+  border-top: 1px solid var(--bd);
 }
 .brand-head {
   text-align: center;
@@ -325,8 +325,7 @@ a.brand-name:hover { color: var(--acc); text-decoration: underline; }
 .brand-link svg { width: 15px; height: 15px; display: block; flex: none; }
 
 /* Trạng thái & Footer */
-.shop-empty, .shop-err, .shop-load { padding: 28px 16px; text-align: center; color: var(--mut); }
-.shop-err { color: #b91c1c; }
+.shop-empty, .shop-err, .shop-load { padding: 32px 16px; text-align: center; color: var(--mut); }
 .brand-sec .shop-empty,
 .brand-sec .shop-err,
 .brand-sec .shop-load {
