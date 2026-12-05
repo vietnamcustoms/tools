@@ -1,4 +1,4 @@
-/* Danh sách sản phẩm & Trang bán hàng theo thương hiệu - Đồng bộ Google Sheets (v5) */
+/* Danh sách sản phẩm & Trang bán hàng theo thương hiệu - Đồng bộ Google Sheets (v4) */
 (function () {
   var DEF = {
     /* Sheet 1: Danh sách sản phẩm */
@@ -19,8 +19,6 @@
     reportUrl: ''
   };
   var CFG = Object.assign({}, DEF, window.SHOP_CFG || {});
-  var BRAND_URL = CFG.brandSheet || CFG.brandsSheet || CFG.sheet2 || '';
-  var BRAND_TAB = CFG.brandSheetName || CFG.sheet2Name || '';
 
   var $ = function (id) { return document.getElementById(id); };
   if (!$('shop-app')) { return; }
@@ -36,9 +34,8 @@
     other:  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>'
   };
 
-  /* Đã bỏ chữ "Shop" ở TikTok */
   var PLATFORMS = [
-    { key: 'tiktok', shortLabel: 'TikTok', label: 'Mua trên TikTok', cls: 'shop-ico-tiktok' },
+    { key: 'tiktok', shortLabel: 'TikTok', label: 'Mua trên TikTok Shop', cls: 'shop-ico-tiktok' },
     { key: 'shopee', shortLabel: 'Shopee', label: 'Mua trên Shopee', cls: 'shop-ico-shopee' },
     { key: 'lazada', shortLabel: 'Lazada', label: 'Mua trên Lazada', cls: 'shop-ico-lazada' },
     { key: 'tiki',   shortLabel: 'Tiki',   label: 'Mua trên Tiki', cls: 'shop-ico-tiki' },
@@ -95,15 +92,9 @@
     return !!(s && s !== '0' && s !== 'no' && s !== 'false' && s !== 'khong');
   }
   function parseSheetUrl(u) {
-    var str = clean(u);
-    if (!str) { return { err: 'Chưa điền link Google Sheet' }; }
-    if (/YOUR_.*SHEET_ID/i.test(str)) { return { err: 'Chưa thay link Google Sheet thật trong cấu hình window.SHOP_CFG' }; }
-    if (/spreadsheets\/d\/e\//i.test(str)) {
-      return { err: 'Bạn đang dùng link Xuất bản lên web (/d/e/...). Hãy dùng link Chia sẻ thường dạng /spreadsheets/d/ID/edit' };
-    }
-    var mId = str.match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/i);
-    if (!mId) { return { err: 'Link Google Sheet chưa đúng định dạng' }; }
-    var mGid = str.match(/[?#&]gid=(\d+)/i);
+    var mId = String(u || '').match(/spreadsheets\/d\/([a-zA-Z0-9-_]+)/i);
+    if (!mId) { return null; }
+    var mGid = String(u || '').match(/[?#&]gid=(\d+)/i);
     return { id: mId[1], gid: mGid ? mGid[1] : '0' };
   }
   function cellVal(cell) {
@@ -143,7 +134,7 @@
       if (k === 'hinhanh' || k === 'anh' || k === 'hinh' || k === 'logo' || k.indexOf('image') >= 0 || k.indexOf('img') >= 0 || k.indexOf('hinh') >= 0 || k.indexOf('logo') >= 0) {
         return;
       }
-      if (k === 'noimua' || k === 'linkmua' || k === 'muahang' || k === 'link' || k === 'url' || k === 'trangban' || k === 'lienket' || k.indexOf('noimua') >= 0 || k.indexOf('linkmua') >= 0 || k.indexOf('trangban') >= 0) {
+      if (k === 'noimua' || k === 'linkmua' || k === 'muahang' || k === 'link' || k === 'url' || k === 'trangban' || k === 'lienket' || k.indexOf('noimua') >= 0 || k.indexOf('linkmua') >= 0) {
         genericLinks = genericLinks.concat(extractUrls(c[k]));
       }
     });
@@ -201,14 +192,15 @@
     return out;
   }
 
+  /* Trình tải dữ liệu dùng chung cho nhiều Google Sheet độc lập */
   function createSheetLoader(sheetUrl, sheetName, logTag, onSuccess, onError) {
     var info = parseSheetUrl(sheetUrl);
     var inflight = false, lastFetch = 0;
 
     return {
-      info: info && info.id ? info : null,
+      info: info,
       fetch: function (force) {
-        if (!info || info.err) { onError((info && info.err) || 'Link Google Sheets chưa hợp lệ'); return; }
+        if (!info) { onError('Link Google Sheets chưa hợp lệ'); return; }
         if (inflight) { return; }
         var now = Date.now();
         if (!force && (now - lastFetch) < 5000) { return; }
@@ -265,39 +257,8 @@
   function updateSyncTime() {
     var d = new Date();
     var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-    if ($('shop-sync')) {
-      $('shop-sync').textContent = 'Đồng bộ tự động từ Google Sheets · Cập nhật lúc ' +
-        pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-    }
-  }
-
-  /* Tự động dựng Section 2 nếu file XML trên Blogger chưa có thẻ #brand-sec */
-  function ensureBrandSection() {
-    var sec = $('brand-sec');
-    if (sec) { return sec; }
-    var ui = $('shop-ui') || $('shop-app');
-    if (!ui) { return null; }
-    sec = document.createElement('section');
-    sec.className = 'brand-sec';
-    sec.id = 'brand-sec';
-    sec.innerHTML =
-      '<div class="brand-head">' +
-        '<h2><span id="brand-title-text">Trang Bán Hàng Theo Thương Hiệu</span> (<span id="brand-count">…</span>)</h2>' +
-        '<p class="shop-sub" id="brand-sub">Tổng hợp gian hàng chính hãng và trang bán theo từng thương hiệu.</p>' +
-      '</div>' +
-      '<div class="brand-filters">' +
-        '<select aria-label="Lọc gian hàng theo thương hiệu" id="bf-brand"><option value="">Tất cả thương hiệu</option></select>' +
-        '<select aria-label="Lọc gian hàng theo xuất xứ" id="bf-origin"><option value="">Tất cả xuất xứ</option></select>' +
-        '<button class="shop-btn" id="brand-clear" type="button">Xóa lọc</button>' +
-      '</div>' +
-      '<div class="shop-load" id="brand-load">Đang tải danh sách thương hiệu từ Google Sheets…</div>' +
-      '<div class="shop-err" hidden="hidden" id="brand-err"></div>' +
-      '<div class="shop-empty" hidden="hidden" id="brand-empty">Không tìm thấy thương hiệu phù hợp.</div>' +
-      '<div class="brand-grid" id="brand-grid"></div>';
-    var foot = ui.querySelector('.shop-foot');
-    if (foot) { ui.insertBefore(sec, foot); }
-    else { ui.appendChild(sec); }
-    return sec;
+    $('shop-sync').textContent = 'Đồng bộ tự động từ Google Sheets · Cập nhật lúc ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
   }
 
   /* =========================================================================
@@ -435,38 +396,22 @@
     else { $('shop-load').hidden = true; updateSyncTime(); }
   }, failProducts);
   if (productLoader.info) {
-    pCacheKey = 'shop_v5_' + productLoader.info.id + '_' + (CFG.sheetName || productLoader.info.gid);
+    pCacheKey = 'shop_v4_' + productLoader.info.id + '_' + (CFG.sheetName || productLoader.info.gid);
   }
 
   /* =========================================================================
      PHẦN 2: TRANG BÁN HÀNG THEO THƯƠNG HIỆU (Google Sheet riêng)
      ========================================================================= */
-  var bSec = ensureBrandSection();
+  var bSec = $('brand-sec');
   var bItems = [], bfBrand = '', bfOrigin = '', bSig = '', bCacheKey = '', brandLoader = null;
-
-  function pickBrandName(obj) {
-    var exact = ['thuonghieu', 'tenthuonghieu', 'nhanhieu', 'hang', 'tengianhang', 'gianhang', 'tenshop', 'shop', 'ten', 'brand', 'name', 'title'];
-    var partial = ['thuonghieu', 'nhanhieu', 'gianhang', 'brand'];
-    var v = pick(obj, exact, partial);
-    if (v) { return v; }
-    /* Dự phòng: lấy cột văn bản đầu tiên không phải URL nếu tiêu đề cột đặt tên khác chuẩn */
-    var keys = Object.keys(obj);
-    for (var i = 0; i < keys.length; i++) {
-      var val = clean(obj[keys[i]]);
-      if (val && !/^https?:\/\//i.test(val) && !/^(www\.)?[a-z0-9-]+\.[a-z]{2,}/i.test(val)) {
-        return val;
-      }
-    }
-    return '';
-  }
 
   function normalizeBrands(rawRows) {
     return rawRows.filter(function (obj) {
-      var name = pickBrandName(obj);
+      var name = pick(obj, ['thuonghieu', 'tenthuonghieu', 'nhanhieu', 'hang', 'ten', 'brand', 'name'], ['thuonghieu', 'nhanhieu', 'brand']);
       var k = normKey(name);
-      return !!(name && k !== 'thuonghieu' && k !== 'tenthuonghieu' && k !== 'brand' && k !== 'ten' && k !== 'gianhang');
+      return !!(name && k !== 'thuonghieu' && k !== 'tenthuonghieu' && k !== 'brand' && k !== 'ten');
     }).map(function (c) {
-      var brand = clean(pickBrandName(c));
+      var brand = clean(pick(c, ['thuonghieu', 'tenthuonghieu', 'nhanhieu', 'hang', 'ten', 'brand', 'name'], ['thuonghieu', 'nhanhieu', 'brand']));
       var origin = clean(pick(c, ['xuatxu', 'xuatsu', 'noisanxuat', 'nuocsanxuat', 'quocgia', 'origin', 'country'], ['xuatxu', 'xuatsu', 'origin', 'quocgia']));
       var logo = safeUrl(pick(c, ['logo', 'hinhanh', 'anh', 'hinh', 'image', 'img'], ['logo', 'hinhanh', 'hinh', 'image']));
       var note = clean(pick(c, ['mota', 'ghichu', 'danhmuc', 'nganhhang', 'note', 'desc', 'category'], ['mota', 'ghichu', 'danhmuc', 'nganhhang']));
@@ -560,9 +505,9 @@
     if (CFG.brandTitle) { $('brand-title-text').textContent = CFG.brandTitle; }
     if (CFG.brandSubtitle) { $('brand-sub').textContent = CFG.brandSubtitle; }
 
-    if (clean(BRAND_URL)) {
+    if (clean(CFG.brandSheet)) {
       bSec.hidden = false;
-      brandLoader = createSheetLoader(BRAND_URL, BRAND_TAB, 'BRAND', function (raw) {
+      brandLoader = createSheetLoader(CFG.brandSheet, CFG.brandSheetName, 'BRAND', function (raw) {
         var next = normalizeBrands(raw);
         if (!next.length) { failBrands('Sheet thương hiệu chưa có dữ liệu hợp lệ'); return; }
         if (CFG.cache && bCacheKey) {
@@ -573,7 +518,7 @@
       }, failBrands);
 
       if (brandLoader.info) {
-        bCacheKey = 'brand_v5_' + brandLoader.info.id + '_' + (BRAND_TAB || brandLoader.info.gid);
+        bCacheKey = 'brand_v1_' + brandLoader.info.id + '_' + (CFG.brandSheetName || brandLoader.info.gid);
       }
 
       $('bf-brand').addEventListener('change', function (e) { bfBrand = e.target.value; renderBrands(); });
