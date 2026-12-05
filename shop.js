@@ -1,4 +1,4 @@
-/* Danh sách sản phẩm Tiếp thị liên kết - Tự động đồng bộ Google Sheets */
+/* Danh sách sản phẩm Tiếp thị liên kết - Tự động đồng bộ Google Sheets (v3) */
 (function () {
   var DEF = {
     sheet: '',
@@ -19,18 +19,20 @@
   var items = [], q = '', fCat = '', fOrigin = '', fBrand = '', fDate = '', fHot = false;
   var timer, sig = '', inflight = false, lastFetch = 0, cbSeq = 0;
 
-  /* Icon SVG nhẹ cho từng nơi mua */
+  /* Icon SVG nhẹ (có sẵn width/height để hiển thị chuẩn kể cả khi CSS chưa tải kịp) */
   var ICONS = {
-    tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z"/></svg>',
-    shopee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M14.2 12.2c-.4-.4-1.1-.7-2.1-.7-1.2 0-2 .6-2 1.4 0 .9.8 1.2 2.1 1.5 1.3.3 2.1.7 2.1 1.7 0 1-.9 1.7-2.3 1.7-1.1 0-1.9-.4-2.4-.9"/></svg>',
-    lazada: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9-9.2C1.6 8.3 3.8 5 7.2 5c1.9 0 3.6 1 4.8 2.5C13.2 6 14.9 5 16.8 5c3.4 0 5.6 3.3 4.2 6.8C19 16.6 12 21 12 21Z"/></svg>',
-    other:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>'
+    tiktok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07Z"/></svg>',
+    shopee: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M14.2 12.2c-.4-.4-1.1-.7-2.1-.7-1.2 0-2 .6-2 1.4 0 .9.8 1.2 2.1 1.5 1.3.3 2.1.7 2.1 1.7 0 1-.9 1.7-2.3 1.7-1.1 0-1.9-.4-2.4-.9"/></svg>',
+    lazada: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9-9.2C1.6 8.3 3.8 5 7.2 5c1.9 0 3.6 1 4.8 2.5C13.2 6 14.9 5 16.8 5c3.4 0 5.6 3.3 4.2 6.8C19 16.6 12 21 12 21Z"/></svg>',
+    tiki:   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14"/><path d="M12 7v11"/></svg>',
+    other:  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>'
   };
 
   var PLATFORMS = [
     { key: 'tiktok', label: 'Mua trên TikTok Shop', cls: 'shop-ico-tiktok' },
     { key: 'shopee', label: 'Mua trên Shopee', cls: 'shop-ico-shopee' },
     { key: 'lazada', label: 'Mua trên Lazada', cls: 'shop-ico-lazada' },
+    { key: 'tiki',   label: 'Mua trên Tiki', cls: 'shop-ico-tiki' },
     { key: 'other',  label: 'Mở liên kết khác', cls: 'shop-ico-other' }
   ];
 
@@ -43,9 +45,35 @@
     v = String(v == null ? '' : v).replace(/^\s+|\s+$/g, '');
     return (v === '-' || v === '—') ? '' : v;
   }
+  /* Chấp nhận cả link có http(s):// lẫn link dán thiếu https:// (vd: shopee.vn/..., vt.tiktok.com/...) */
   function safeUrl(u) {
     u = clean(u);
-    return /^https?:\/\//i.test(u) ? u : '';
+    if (!u) { return ''; }
+    if (/^https?:\/\//i.test(u)) { return u; }
+    if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(u)) { return 'https://' + u; }
+    return '';
+  }
+  /* Trích xuất tất cả URL có trong 1 ô (hỗ trợ trường hợp gộp nhiều link vào 1 cột "Nơi mua") */
+  function extractUrls(v) {
+    var s = clean(v);
+    if (!s) { return []; }
+    var direct = safeUrl(s);
+    if (direct && !/\s/.test(s)) { return [direct]; }
+    var parts = s.split(/[\s,;|\n]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var u = safeUrl(parts[i]);
+      if (u) { out.push(u); }
+    }
+    return out;
+  }
+  function detectPlatform(url) {
+    var l = url.toLowerCase();
+    if (/tiktok\.com|vt\.tiktok|vm\.tiktok/.test(l)) { return 'tiktok'; }
+    if (/shopee\.|shp\.ee|s\.shopee/.test(l)) { return 'shopee'; }
+    if (/lazada\.|lzd\.co|s\.lazada/.test(l)) { return 'lazada'; }
+    if (/tiki\.vn|ti\.ki/.test(l)) { return 'tiki'; }
+    return 'other';
   }
   function normKey(s) {
     return String(s || '')
@@ -74,9 +102,22 @@
     return (typeof v === 'object') ? '' : String(v).replace(/^\s+|\s+$/g, '');
   }
 
-  function pick(obj, keys) {
-    for (var i = 0; i < keys.length; i++) {
-      if (obj[keys[i]] != null && obj[keys[i]] !== '') { return obj[keys[i]]; }
+  /* Tìm giá trị theo danh sách tên cột chính xác trước, rồi tìm theo từ khóa chứa trong tên cột */
+  function pick(obj, exactKeys, partialKeys) {
+    var i, k, keys = Object.keys(obj);
+    for (i = 0; i < exactKeys.length; i++) {
+      k = exactKeys[i];
+      if (obj[k] != null && obj[k] !== '') { return obj[k]; }
+    }
+    if (partialKeys && partialKeys.length) {
+      for (i = 0; i < partialKeys.length; i++) {
+        var sub = partialKeys[i];
+        for (var j = 0; j < keys.length; j++) {
+          if (keys[j].indexOf(sub) >= 0 && obj[keys[j]] != null && obj[keys[j]] !== '') {
+            return obj[keys[j]];
+          }
+        }
+      }
     }
     return '';
   }
@@ -88,14 +129,18 @@
     }
     var cols = res.table.cols;
     var rawRows = res.table.rows || [];
-    var hasLabels = cols.some(function (c) { return c && c.label && String(c.label).trim() !== ''; });
+    var nonEmptyLabels = cols.filter(function (c) { return c && c.label && String(c.label).trim() !== ''; }).length;
     var headers = [], startIdx = 0;
 
-    if (hasLabels) {
+    if (nonEmptyLabels > 0) {
       headers = cols.map(function (c, i) { return normKey(c.label || c.id || ('col' + i)); });
     } else if (rawRows.length) {
       headers = (rawRows[0].c || []).map(function (c, i) { return normKey(cellVal(c) || ('col' + i)); });
       startIdx = 1;
+    }
+
+    if (window.console && console.info) {
+      console.info('[SHOP] Các cột đọc được từ Google Sheet:', headers);
     }
 
     var out = [];
@@ -105,8 +150,8 @@
       for (var j = 0; j < headers.length; j++) {
         if (headers[j]) { obj[headers[j]] = cellVal(cells[j]); }
       }
-      var title = pick(obj, ['tensanpham', 'ten', 'tenhang', 'sanpham', 'name', 'title', 'product']);
-      if (title && normKey(title) !== 'tensanpham' && normKey(title) !== 'ten' && normKey(title) !== 'name') {
+      var title = pick(obj, ['tensanpham', 'ten', 'tenhang', 'sanpham', 'name', 'title', 'product'], ['tensanpham', 'tenhang', 'sanpham']);
+      if (title && normKey(title) !== 'tensanpham' && normKey(title) !== 'ten' && normKey(title) !== 'tenhang' && normKey(title) !== 'name') {
         out.push(obj);
       }
     }
@@ -115,25 +160,41 @@
 
   function normalize(rawList) {
     return rawList.map(function (c) {
-      var name = clean(pick(c, ['tensanpham', 'ten', 'tenhang', 'sanpham', 'name', 'title', 'product']));
-      var img = safeUrl(pick(c, ['hinhanh', 'anh', 'hinh', 'image', 'img', 'thumbnail']));
-      var brand = clean(pick(c, ['thuonghieu', 'hang', 'brand']));
-      var origin = clean(pick(c, ['xuatxu', 'nuocsanxuat', 'origin', 'country']));
-      var category = clean(pick(c, ['danhmuc', 'nhom', 'loai', 'category', 'tags', 'tag']));
-      var hotRaw = clean(pick(c, ['hottrend', 'hot', 'trend', 'noibat']));
+      var name = clean(pick(c, ['tensanpham', 'ten', 'tenhang', 'sanpham', 'name', 'title', 'product'], ['tensanpham', 'tenhang', 'sanpham']));
+      var img = safeUrl(pick(c, ['hinhanh', 'anh', 'hinh', 'urlhinhanh', 'image', 'img', 'thumbnail'], ['hinhanh', 'hinh', 'image', 'thumb']));
+      var brand = clean(pick(c, ['thuonghieu', 'nhanhieu', 'hang', 'hangsx', 'hangsanxuat', 'brand'], ['thuonghieu', 'nhanhieu', 'brand', 'hangsx']));
+      var origin = clean(pick(c, ['xuatxu', 'xuatsu', 'noisanxuat', 'nuocsanxuat', 'quocgia', 'origin', 'country'], ['xuatxu', 'xuatsu', 'origin', 'quocgia', 'noisanxuat']));
+      var category = clean(pick(c, ['danhmuc', 'nhom', 'loai', 'category', 'tags', 'tag'], ['danhmuc', 'category', 'nhomhang', 'loaihang']));
+      var hotRaw = clean(pick(c, ['hottrend', 'hot', 'trend', 'noibat'], ['hottrend', 'trend', 'noibat']));
       var hot = isHot(hotRaw);
-      var hotLabel = (hot && normKey(hotRaw) !== '1' && normKey(hotRaw) !== 'x' && normKey(hotRaw) !== 'yes' && normKey(hotRaw) !== 'true' && normKey(hotRaw) !== 'co') ? hotRaw : 'Hot trend';
-      var updated = clean(pick(c, ['ngaycapnhat', 'capnhat', 'ngay', 'updated', 'date']));
+      var hotLabel = (hot && ['1', 'x', 'yes', 'true', 'co'].indexOf(normKey(hotRaw)) < 0) ? hotRaw : 'Hot trend';
+      var updated = clean(pick(c, ['ngaycapnhat', 'capnhat', 'ngay', 'updated', 'date'], ['ngaycapnhat', 'capnhat', 'updated']));
 
       var links = {
-        tiktok: safeUrl(pick(c, ['tiktok', 'tiktokshop', 'linktiktok'])),
-        shopee: safeUrl(pick(c, ['shopee', 'linkshopee'])),
-        lazada: safeUrl(pick(c, ['lazada', 'linklazada'])),
-        other:  safeUrl(pick(c, ['khac', 'urlkhac', 'linkkhac', 'url', 'link', 'other']))
+        tiktok: safeUrl(pick(c, ['tiktok', 'tiktokshop', 'linktiktok', 'urltiktok'], ['tiktok'])),
+        shopee: safeUrl(pick(c, ['shopee', 'linkshopee', 'urlshopee'], ['shopee'])),
+        lazada: safeUrl(pick(c, ['lazada', 'linklazada', 'urllazada'], ['lazada'])),
+        tiki:   safeUrl(pick(c, ['tiki', 'linktiki', 'urltiki'], ['tiki'])),
+        other:  safeUrl(pick(c, ['khac', 'urlkhac', 'linkkhac', 'noimuakhac', 'trangkhac', 'website', 'other'], ['khac', 'other', 'website']))
       };
 
-      /* Mặc định click vào tên sản phẩm sẽ mở URL Khác; nếu không có thì fallback sang link sàn đầu tiên */
-      var primaryUrl = links.other || links.tiktok || links.shopee || links.lazada || '';
+      /* Hỗ trợ thêm trường hợp người dùng dán 1 hoặc nhiều link vào cột chung "Nơi mua" / "Link mua" / "URL" */
+      var genericLinks = [];
+      Object.keys(c).forEach(function (k) {
+        if (k === 'hinhanh' || k === 'anh' || k === 'hinh' || k.indexOf('image') >= 0 || k.indexOf('img') >= 0 || k.indexOf('hinh') >= 0) {
+          return;
+        }
+        if (k === 'noimua' || k === 'linkmua' || k === 'muahang' || k === 'link' || k === 'url' || k.indexOf('noimua') >= 0 || k.indexOf('linkmua') >= 0) {
+          genericLinks = genericLinks.concat(extractUrls(c[k]));
+        }
+      });
+      genericLinks.forEach(function (u) {
+        var p = detectPlatform(u);
+        if (!links[p]) { links[p] = u; }
+      });
+
+      /* Mặc định click vào tên sản phẩm sẽ mở URL Khác; nếu trống thì dùng link sàn đầu tiên */
+      var primaryUrl = links.other || links.tiktok || links.shopee || links.lazada || links.tiki || '';
 
       return {
         name: name,
@@ -157,7 +218,7 @@
   function sigOf(list) {
     return list.map(function (r) {
       return [r.name, r.img, r.brand, r.origin, r.cat, r.hot ? r.hotLabel : '', r.updated,
-        r.links.tiktok, r.links.shopee, r.links.lazada, r.links.other].join('|');
+        r.links.tiktok, r.links.shopee, r.links.lazada, r.links.tiki, r.links.other].join('|');
     }).join('\n');
   }
 
@@ -201,10 +262,10 @@
 
     return '<tr class="shop-row">' +
       '<td><div class="c-prod">' + thumbHtml + '<div class="shop-name-wrap">' + nameHtml + hotHtml + dateHtml + '</div></div></td>' +
-      '<td class="c-brand">' + esc(r.brand) + '</td>' +
-      '<td class="c-origin">' + esc(r.origin) + '</td>' +
-      '<td class="c-cat">' + (r.cat ? '<span>' + esc(r.cat) + '</span>' : '') + '</td>' +
-      '<td class="c-buy"><div class="shop-icons">' + iconsHtml + '</div></td>' +
+      '<td class="c-brand' + (r.brand ? '' : ' is-empty') + '">' + (r.brand ? esc(r.brand) : '<span class="c-dash">–</span>') + '</td>' +
+      '<td class="c-origin' + (r.origin ? '' : ' is-empty') + '">' + (r.origin ? esc(r.origin) : '<span class="c-dash">–</span>') + '</td>' +
+      '<td class="c-cat' + (r.cat ? '' : ' is-empty') + '">' + (r.cat ? '<span>' + esc(r.cat) + '</span>' : '<span class="c-dash">–</span>') + '</td>' +
+      '<td class="c-buy">' + (iconsHtml ? '<div class="shop-icons">' + iconsHtml + '</div>' : '<span class="c-dash">–</span>') + '</td>' +
       '</tr>';
   }
 
@@ -270,7 +331,7 @@
   }
 
   var info = parseSheetUrl(CFG.sheet);
-  var cacheKey = info ? ('shop_v2_' + info.id + '_' + (CFG.sheetName || info.gid)) : '';
+  var cacheKey = info ? ('shop_v3_' + info.id + '_' + (CFG.sheetName || info.gid)) : '';
 
   function fetchSheet(force) {
     if (!info) { fail('Link Google Sheets chưa hợp lệ'); return; }
@@ -324,8 +385,10 @@
       fail('Lỗi mạng hoặc chưa mở quyền xem công khai');
     };
 
+    /* Thêm headers=1 để Google Sheets luôn lấy đúng hàng 1 làm tiêu đề cột, không gộp nhầm hàng 1 & 2 */
     var params = [
       CFG.sheetName ? ('sheet=' + encodeURIComponent(CFG.sheetName)) : ('gid=' + encodeURIComponent(info.gid)),
+      'headers=1',
       'tq=' + encodeURIComponent('select *'),
       'tqx=' + encodeURIComponent('out:json;responseHandler:' + cbName),
       '_=' + now
