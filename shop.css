@@ -12,6 +12,7 @@
   --shopee: #ee4d2d;
   --tiktok: #111827;
   --lazada: #0f146d;
+  --tiki: #1a94ff;
   --other: #4b5563;
 }
 
@@ -112,7 +113,7 @@ a { color: var(--acc); text-decoration: none; }
 
 /* Bảng sản phẩm */
 .shop-wrap {
-  overflow: hidden;
+  overflow-x: auto;
   border: 1px solid var(--bd);
   border-radius: 12px;
   background: var(--bg);
@@ -191,6 +192,7 @@ a.shop-name:hover { color: var(--acc); text-decoration: underline; }
   border-radius: 99px;
   white-space: nowrap;
 }
+.c-dash { color: var(--bd); }
 
 /* Cột Icon Nơi mua */
 .c-buy { white-space: nowrap; }
@@ -209,6 +211,7 @@ a.shop-name:hover { color: var(--acc); text-decoration: underline; }
 .shop-ico-tiktok { background: var(--tiktok); }
 .shop-ico-shopee { background: var(--shopee); }
 .shop-ico-lazada { background: var(--lazada); }
+.shop-ico-tiki   { background: var(--tiki); }
 .shop-ico-other  { background: var(--other); }
 
 /* Trạng thái & Footer */
@@ -241,6 +244,7 @@ a.shop-name:hover { color: var(--acc); text-decoration: underline; }
     padding: 8px 0;
     background: var(--bg);
   }
+  .shop-wrap { overflow: hidden; }
   .shop table, .shop tbody, .shop tr, .shop td { display: block; width: 100%; }
   .shop thead { display: none; }
   .shop-row { padding: 14px; border-top: 1px solid var(--bd); }
@@ -254,7 +258,7 @@ a.shop-name:hover { color: var(--acc); text-decoration: underline; }
     margin: 0 8px 8px 0;
     font-size: .84rem;
   }
-  .c-brand:empty, .c-origin:empty, .c-cat:empty { display: none !important; }
+  .c-brand.is-empty, .c-origin.is-empty, .c-cat.is-empty { display: none !important; }
   .c-brand::before { content: "Hãng: "; color: var(--mut); font-weight: 400; }
   .c-origin::before { content: "Xuất xứ: "; color: var(--mut); }
   .c-buy { white-space: normal; padding-top: 4px; }
