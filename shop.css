@@ -1,0 +1,360 @@
+/* Catalog Blogger Theme - Giao diện tối giản phong cách carryonbagsizes.com
+   2 phần: Phần đầu trang (Sản phẩm) & Phần cuối trang (Thương hiệu)
+   Đổi màu ở khối :root bên dưới.
+   Điểm ngắt: >960px máy tính | 641-960px máy tính bảng | <=640px điện thoại */
+:root {
+  --acc: #1f6feb;
+  --fg: #1a1a1a;
+  --mut: #6b7280;
+  --bd: #e5e7eb;
+  --soft: #f6f7f9;
+  --bg: #ffffff;
+  --hot: #dc2626;
+  --tiktok: #111827;
+  --shopee: #ee4d2d;
+  --lazada: #0f146d;
+  --other: #4b5563;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+.pt-item #cat-app, .pt-static_page #cat-app { display: none; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+a { color: var(--acc); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.cat {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left));
+}
+
+/* Header tối giản giống carryonbagsizes.com */
+.cat-head { text-align: center; margin-bottom: 24px; }
+.cat-icon { width: 68px; height: 68px; color: var(--acc); }
+.cat h1 {
+  margin: 8px 0 4px;
+  font-size: 2.3rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.cat h2 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.cat h4 {
+  margin: 0 auto 8px;
+  max-width: 640px;
+  font-size: 1.02rem;
+  font-weight: 400;
+  color: var(--mut);
+}
+.cat-nav {
+  margin: 10px 0 0;
+  font-size: .9rem;
+  color: var(--mut);
+}
+.cat-nav a { font-weight: 600; }
+.cat-credit { font-size: .88rem; color: var(--mut); margin: 6px 0 0; }
+
+/* Thanh tìm kiếm */
+.cat-search { display: flex; gap: 8px; margin: 0 0 16px; }
+.cat-search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #fff;
+  border: 2px solid var(--bd);
+  border-radius: 10px;
+  outline: 0;
+}
+.cat-search input:focus { border-color: var(--acc); }
+.cat-btn {
+  height: 48px;
+  min-width: 72px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--soft);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+/* Bộ lọc nhãn pill + select gọn */
+.cat-filter { margin: 0 0 18px; }
+.cat-filter b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.cat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cat-tag {
+  min-height: 36px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: .88rem;
+  color: var(--fg);
+  background: #fff;
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cat-tag.on { color: #fff; background: var(--acc); border-color: var(--acc); }
+.cat-tag-hot.on { color: #fff; background: var(--hot); border-color: var(--hot); }
+
+.cat-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.cat-selects select {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: .9rem;
+  color: var(--fg);
+  background: #fff;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  outline: 0;
+  cursor: pointer;
+}
+.cat-selects select:focus { border-color: var(--acc); }
+
+.cat-selects-2 {
+  grid-template-columns: 1fr 1fr auto;
+}
+.cat-selects-2 .cat-btn {
+  height: 40px;
+  min-width: 68px;
+  font-size: .9rem;
+}
+
+/* Bảng dữ liệu tối giản giống carryonbagsizes.com */
+.cat-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: #fff;
+}
+.cat table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.cat th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--mut);
+  background: var(--soft);
+  white-space: nowrap;
+}
+.cat td {
+  padding: 11px 12px;
+  border-top: 1px solid var(--bd);
+  vertical-align: middle;
+}
+.cat-row { transition: background .12s; }
+
+/* Cột Sản phẩm / Thương hiệu */
+.c-main { display: flex; align-items: center; gap: 12px; min-width: 210px; }
+.cat-thumb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  background: var(--soft);
+  display: block;
+}
+.cat-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cat-thumb-brand {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--acc);
+}
+.cat-thumb-brand img { object-fit: contain; background: #fff; }
+.cat-name-box { min-width: 0; }
+.cat-name {
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.35;
+}
+a.cat-name:hover { color: var(--acc); text-decoration: underline; }
+.cat-hot {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--hot);
+  border-radius: 99px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.cat-subline {
+  font-size: .78rem;
+  color: var(--mut);
+  margin-top: 2px;
+}
+
+.c-brand { font-weight: 500; white-space: nowrap; }
+.c-origin { color: var(--mut); white-space: nowrap; }
+.c-cat { white-space: nowrap; }
+.c-cat span {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: .82rem;
+  color: var(--mut);
+  background: var(--soft);
+  border-radius: 99px;
+}
+.c-note { font-size: .88rem; color: var(--mut); }
+.c-dash { color: #d1d5db; }
+
+/* Cột Icon nơi mua */
+.c-buy { white-space: nowrap; }
+.cat-icons { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cat-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: opacity .15s, transform .12s;
+}
+.cat-ico svg { width: 17px; height: 17px; display: block; }
+.cat-ico-tiktok { background: var(--tiktok); }
+.cat-ico-shopee { background: var(--shopee); }
+.cat-ico-lazada { background: var(--lazada); }
+.cat-ico-other  { background: var(--other); }
+
+/* Phần 2: Thương hiệu ở cuối trang */
+.cat-sec-brand {
+  margin-top: 52px;
+  padding-top: 36px;
+  border-top: 1px solid var(--bd);
+}
+.cat-sec-brand .cat-head { margin-bottom: 18px; }
+
+/* Thông báo trạng thái & Footer */
+.cat-load, .cat-empty, .cat-err {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--mut);
+  font-size: .92rem;
+}
+.cat-err { color: #b91c1c; }
+.cat-foot {
+  margin-top: 28px;
+  font-size: .85rem;
+  color: var(--mut);
+  text-align: center;
+}
+.cat-foot p { margin: 4px 0; }
+.cat-post { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+
+@media (hover: hover) {
+  .cat-btn:hover { background: var(--bd); }
+  .cat-tag:hover { border-color: var(--acc); }
+  .cat-tag-hot:hover { border-color: var(--hot); }
+  .cat-row:hover { background: var(--soft); }
+  .cat-ico:hover { opacity: .88; transform: translateY(-1px); text-decoration: none; }
+}
+
+/* Máy tính bảng */
+@media (max-width: 960px) {
+  .cat { padding-top: 20px; }
+  .cat h1 { font-size: 1.95rem; }
+  .cat th, .cat td { padding: 12px 10px; }
+  .cat-search {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 0 12px;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+}
+
+/* Điện thoại: mỗi dòng thành thẻ gọn gàng như carryonbagsizes.com */
+@media (max-width: 640px) {
+  .cat { padding-top: 14px; padding-bottom: 40px; }
+  .cat-head { margin-bottom: 14px; }
+  .cat-icon { width: 52px; height: 52px; }
+  .cat h1 { font-size: 1.6rem; }
+  .cat h2 { font-size: 1.38rem; }
+  .cat h4 { font-size: .94rem; }
+  .cat-tags {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px 10px;
+    padding: 0 16px 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .cat-tags::-webkit-scrollbar { display: none; }
+  .cat-tag { flex: none; }
+  .cat-selects { grid-template-columns: 1fr; }
+  .cat-selects-2 { grid-template-columns: 1fr 1fr; }
+  .cat-selects-2 .cat-btn { grid-column: 1 / -1; }
+  .cat-wrap { overflow: hidden; }
+  .cat table, .cat tbody, .cat tr, .cat td { display: block; width: 100%; }
+  .cat thead { display: none; }
+  .cat-row { padding: 14px; border-top: 1px solid var(--bd); }
+  .cat-wrap .cat-row:first-child { border-top: 0; }
+  .cat-row td { padding: 0; border: 0; }
+  .c-main { min-width: 0; margin-bottom: 8px; }
+  .c-brand, .c-origin, .c-cat {
+    display: inline-block !important;
+    width: auto !important;
+    margin: 0 10px 6px 0;
+    font-size: .84rem;
+  }
+  .c-brand.is-empty, .c-origin.is-empty, .c-cat.is-empty, .c-note.is-empty {
+    display: none !important;
+  }
+  .c-brand::before { content: "Thương hiệu: "; color: var(--mut); font-weight: 400; }
+  .c-origin::before { content: "Xuất xứ: "; color: var(--mut); }
+  .c-note { margin-bottom: 8px; font-size: .86rem; }
+  .c-buy { white-space: normal; padding-top: 4px; }
+  .cat-ico { width: 36px; height: 36px; }
+  .cat-sec-brand { margin-top: 36px; padding-top: 26px; }
+}
